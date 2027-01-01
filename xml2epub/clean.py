@@ -72,6 +72,11 @@ def create_html_from_fragment(tag):
     return soup
 
 
+def serialize_html(root):
+    # Pretty-printing adds visible whitespace inside words such as <b>L</b>a.
+    return str(root).replace('<br>', '<br/>')
+
+
 def clean(input_string, help_url=None, title=None,
           tag_dictionary=constants.SUPPORTED_TAGS,
           tag_clean_list=constants.TAG_DELETE_LIST,
@@ -163,14 +168,7 @@ def clean(input_string, help_url=None, title=None,
     for node in image_node_list:
         if not node.has_attr('src'):
             node.extract()
-    unformatted_html_unicode_string = root.prettify()
-    # fix <br> tags since not handled well by default by bs4
-    unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-        '<br>', '<br/>')
-    # remove &nbsp; and replace with space since not handled well by certain e-readers
-    unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-        '&nbsp;', ' ')
-    return unformatted_html_unicode_string
+    return serialize_html(root).replace('&nbsp;', ' ')
 
 
 def clean_not_strict(input_string, help_url=None, title=None):
@@ -202,12 +200,7 @@ def clean_not_strict(input_string, help_url=None, title=None):
             root = create_html_from_fragment(root)
     # 相对资源的替换
     root = relative_url_replace(root, help_url)
-    unformatted_html_unicode_string = root.prettify()
-    unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-        '<br>', '<br/>')
-    unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-        '&nbsp;', ' ')
-    return unformatted_html_unicode_string
+    return serialize_html(root).replace('&nbsp;', ' ')
 
 
 def condense(input_string):
@@ -259,7 +252,7 @@ def html_to_xhtml(html_unicode_string):
                                   'string is the following: %s', root]))
     # Add xmlns attribute to html node
     root.html['xmlns'] = 'http://www.w3.org/1999/xhtml'
-    unicode_string = root.prettify()
+    unicode_string = serialize_html(root)
     # Close singleton tag_dictionary
     for tag in constants.SINGLETON_TAG_LIST:
         unicode_string = unicode_string.replace(

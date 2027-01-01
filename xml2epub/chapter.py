@@ -299,10 +299,7 @@ class Chapter(object):
                 css = {'link': css_link, 'id': css_id, 'type': css_type}
                 if css not in self.css:
                     self.css.append(css)
-        unformatted_html_unicode_string = self._content_tree.prettify()
-        unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-            '<br>', '<br/>')
-        self.content = unformatted_html_unicode_string
+        self.content = clean.serialize_html(self._content_tree)
 
     def replace_images_in_chapter(self, ebook_folder):
         image_url_list = self._get_image_urls()
@@ -313,10 +310,7 @@ class Chapter(object):
                 img_link, img_id, img_type = img_info
                 img = {'link': img_link, 'id': img_id, 'type': img_type}
                 self.imgs.append(img)
-        unformatted_html_unicode_string = self._content_tree.prettify()
-        unformatted_html_unicode_string = unformatted_html_unicode_string.replace(
-            '<br>', '<br/>')
-        self.content = unformatted_html_unicode_string
+        self.content = clean.serialize_html(self._content_tree)
 
 
 class ChapterFactory(object):
