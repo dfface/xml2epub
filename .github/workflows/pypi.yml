@@ -1,43 +1,39 @@
-# This is a basic workflow to help you get started with Actions
+name: Upload to PyPI
 
-name: Upload to PIP
-
-# Controls when the action will run. 
 on:
-  # Triggers the workflow when a release is created
-  release: 
+  release:
     types: [created]
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to rebuild (leave blank to use the selected ref)'
+        type: string
+        required: false
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+
 jobs:
-  # This workflow contains a single job called "upload"
   upload:
-    # The type of runner that the job will run on
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
-
-      # Sets up python
-      - uses: actions/setup-python@v2
+      - uses: actions/checkout@v6
         with:
-          python-version: 3.8
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
 
-      # Install dependencies
-      - name: "Installs dependencies"
-        run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install setuptools wheel twine
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
 
-      # Build and upload to PyPI
-      - name: "Builds and uploads to PyPI"
+      - name: Build and check distributions
         run: |
-          python3 setup.py sdist bdist_wheel
-          python3 -m twine upload dist/*
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+
+      - name: Upload to PyPI
+        run: python -m twine upload dist/*
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.TWINE_TOKEN }}
